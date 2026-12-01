@@ -5,3 +5,5 @@
 !**/.env.example
 **/storage/logs/*.log
 frontend/dist/
+frontend/test-results/
+frontend/playwright-report/

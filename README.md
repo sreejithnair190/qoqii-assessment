@@ -7,6 +7,7 @@ A task manager built with core PHP, MySQL and React. Development is in progress.
 - PHP 8.3+ (8.x) with PDO, pdo_mysql and mbstring
 - Composer 2.x
 - MySQL 8.0+
+- Node.js 22.12+ and npm
 
 ## Setup and run
 
@@ -52,14 +53,28 @@ composer serve
 
 The API runs at `http://127.0.0.1:8000`. Check it at `/api/health`.
 
-The React frontend is not implemented yet.
+In a second terminal, from the repository root:
+
+```text
+cd frontend
+npm install
+npm run dev
+```
+
+On Windows PowerShell, use `npm.cmd` in place of `npm` if script execution is disabled.
+
+Open `http://localhost:5173`. The frontend proxies `/api` requests to the PHP server on port 8000. Set the backend's `APP_ORIGIN` to `http://localhost:5173`. To use a different backend address, copy `frontend/.env.example` to `frontend/.env` and update `API_PROXY_TARGET`.
+
+Register a regular account in the UI, or sign in with an admin account created using the PHP command above.
+
+Run `npm run build` from `frontend` to generate the production files in `frontend/dist`. Production hosting must serve the frontend with SPA fallback and route `/api` to the PHP backend under the same origin.
 
 ## Task completion
 
 | Task | Status |
 | --- | --- |
-| 1. Full-stack task CRUD | Backend implemented with validation, status filtering, pagination and admin owner/count views. React UI remains. |
-| 2. Authentication and authorization | Backend implemented with registration, login, logout, session expiry, CSRF protection and permissions enforced on task/admin endpoints. React protected routes remain. |
+| 1. Full-stack task CRUD | Implemented in PHP and React with validation, status filtering, pagination, loading/error states and admin owner/count views. |
+| 2. Authentication and authorization | Implemented with registration, login, logout, session expiry, CSRF protection, protected React routes and user/admin permissions. |
 | 3. Database design and optimization | Schema, relationships and indexes implemented. Application query examples and EXPLAIN evidence remain. |
 
 ## Optional tasks
