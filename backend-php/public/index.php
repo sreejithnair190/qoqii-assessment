@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 use App\Http\Request;
 use App\Http\Router;
+use App\Support\AuthFactory;
 
-require dirname(__DIR__) . '/bootstrap.php';
+$config = require dirname(__DIR__) . '/bootstrap.php';
 
 $router = new Router();
 $registerRoutes = require dirname(__DIR__) . '/routes/api.php';
-$registerRoutes($router);
+$registerRoutes($router, static fn () => AuthFactory::controller($config));
 $router->dispatch(Request::capture())->send();

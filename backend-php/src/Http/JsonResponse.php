@@ -21,7 +21,9 @@ final class JsonResponse
         header('Cache-Control: no-store');
         header('X-Content-Type-Options: nosniff');
         foreach ($this->headers as $name => $value) {
-            header($name . ': ' . $value);
+            foreach ((array) $value as $item) {
+                header($name . ': ' . $item, strtolower($name) !== 'set-cookie');
+            }
         }
         echo $json;
     }

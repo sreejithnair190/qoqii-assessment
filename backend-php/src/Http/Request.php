@@ -14,6 +14,8 @@ final class Request
         private readonly string $body = '',
         private readonly string $contentType = '',
         public readonly array $query = [],
+        private readonly array $headers = [],
+        private readonly array $cookies = [],
     ) {
     }
 
@@ -30,7 +32,20 @@ final class Request
             $body ?: '',
             $_SERVER['CONTENT_TYPE'] ?? '',
             $_GET,
+            array_change_key_case(getallheaders(), CASE_LOWER),
+            $_COOKIE,
         );
+    }
+
+    public function header(string $name): string
+    {
+        return (string) ($this->headers[strtolower($name)] ?? '');
+    }
+
+    public function cookie(string $name): string
+    {
+        $value = $this->cookies[$name] ?? '';
+        return is_string($value) ? $value : '';
     }
 
     public function json(): array

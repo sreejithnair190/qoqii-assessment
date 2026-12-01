@@ -20,10 +20,15 @@ final class ErrorHandler
                 fwrite(STDERR, "Command failed. Check configuration and storage/logs/app.log.\n");
                 exit(1);
             }
-            (new JsonResponse(['error' => [
+            $body = [
                 'code' => $expected ? $error->errorCode : 'INTERNAL_ERROR',
                 'message' => $expected ? $error->getMessage() : 'An unexpected error occurred.',
-            ]], $expected ? $error->status : 500, $expected ? $error->headers : []))->send();
+            ];
+            if ($expected && $error->fields !== []) {
+                $body['fields'] = $error->fields;
+            }
+            (new JsonResponse(['error' => $body], $expected ? $error->status : 500,
+                $expected ? $error->headers : []))->send();
         });
     }
 }

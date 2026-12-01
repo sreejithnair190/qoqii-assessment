@@ -18,6 +18,8 @@
         "admin:create": "@php bin/create-admin.php",
         "test": "@php tests/run.php",
         "test:database": "@php tests/database.php",
+        "test:auth": "@php tests/auth.php",
+        "sessions:cleanup": "@php bin/cleanup-sessions.php",
         "lint": "@php tests/lint.php"
     },
     "config": { "sort-packages": true }
