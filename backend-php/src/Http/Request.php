@@ -1,0 +1,51 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http;
+
+use JsonException;
+
+final class Request
+{
+    public function __construct(
+        public readonly string $method,
+        public readonly string $path,
+        private readonly string $body = '',
+        private readonly string $contentType = '',
+        public readonly array $query = [],
+    ) {
+    }
+
+    public static function capture(): self
+    {
+        $stream = fopen('php://input', 'rb');
+        $body = $stream === false ? '' : stream_get_contents($stream, 1048577);
+        if (strlen($body ?: '') > 1048576) {
+            throw new HttpException(413, 'PAYLOAD_TOO_LARGE', 'Request body exceeds 1 MiB.');
+        }
+        return new self(
+            $_SERVER['REQUEST_METHOD'] ?? 'GET',
+            parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/',
+            $body ?: '',
+            $_SERVER['CONTENT_TYPE'] ?? '',
+            $_GET,
+        );
+    }
+
+    public function json(): array
+    {
+        if (strtolower(trim(explode(';', $this->contentType)[0])) !== 'application/json') {
+            throw new HttpException(415, 'UNSUPPORTED_MEDIA_TYPE', 'Use application/json.');
+        }
+        try {
+            $decoded = json_decode($this->body, false, 64, JSON_THROW_ON_ERROR);
+        } catch (JsonException) {
+            throw new HttpException(400, 'INVALID_JSON', 'Request body must contain valid JSON.');
+        }
+        if (!$decoded instanceof \stdClass) {
+            throw new HttpException(400, 'INVALID_JSON', 'Request body must be a JSON object.');
+        }
+        return get_object_vars($decoded);
+    }
+}
