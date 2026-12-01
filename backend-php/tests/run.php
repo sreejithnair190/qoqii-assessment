@@ -43,6 +43,14 @@ expectHttp(fn () => (new Request('POST', '/', '{', 'application/json'))->json(),
 expectHttp(fn () => (new Request('POST', '/', '[]', 'application/json'))->json(), 400);
 expectHttp(fn () => (new Request('POST', '/', 'null', 'application/json'))->json(), 400);
 expectHttp(fn () => (new Request('POST', '/', '{}', 'text/plain'))->json(), 415);
+$dynamic = new Router();
+$dynamic->add('GET', '/items/{id}', static fn (Request $request, array $parameters): JsonResponse => new JsonResponse($parameters));
+$dynamic->add('GET', '/items/special', static fn (): JsonResponse => new JsonResponse(['special' => true]));
+check($dynamic->dispatch(new Request('GET', '/items/42'))->body['id'] === '42', 'Dynamic route parameters');
+check($dynamic->dispatch(new Request('GET', '/items/special'))->body['special'] === true, 'Exact route takes precedence');
+check($dynamic->dispatch(new Request('GET', '/items/{id}'))->body['id'] === '{id}', 'Literal placeholder path remains a parameter');
+expectHttp(fn () => $dynamic->dispatch(new Request('POST', '/items/42')), 405);
+expectHttp(fn () => $dynamic->dispatch(new Request('GET', '/items/42/extra')), 404);
 ob_start();
 (new JsonResponse(['ignored' => true], 204))->send();
 check(ob_get_clean() === '', '204 must have an empty body');

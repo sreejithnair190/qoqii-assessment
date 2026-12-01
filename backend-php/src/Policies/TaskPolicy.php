@@ -30,7 +30,7 @@ final class TaskPolicy
             throw new HttpException(422, 'VALIDATION_ERROR', 'Invalid task owner.',
                 fields: ['user_id' => 'Owner must be a positive integer.']);
         }
-        // The task service must also verify that the chosen user exists.
+        // TaskService verifies that the chosen user exists.
         return $input['user_id'];
     }
 }

@@ -6,7 +6,7 @@ use App\Http\JsonResponse;
 use App\Http\Router;
 use App\Http\Request;
 
-return static function (Router $router, ?callable $authFactory = null): void {
+return static function (Router $router, ?callable $authFactory = null, ?callable $taskFactory = null): void {
     $router->add('GET', '/api/health', static fn (): JsonResponse => new JsonResponse([
         'data' => ['status' => 'ok', 'service' => 'task-manager-api'],
     ]));
@@ -22,6 +22,22 @@ return static function (Router $router, ?callable $authFactory = null): void {
                 throw new LogicException('Authentication dependencies were not configured.');
             }
             return $authFactory()->$action($request);
+        });
+    }
+    foreach ([
+        ['GET', '/api/tasks', 'index'],
+        ['POST', '/api/tasks', 'create'],
+        ['GET', '/api/tasks/{id}', 'show'],
+        ['PATCH', '/api/tasks/{id}', 'update'],
+        ['DELETE', '/api/tasks/{id}', 'delete'],
+        ['GET', '/api/admin/users', 'users'],
+        ['GET', '/api/admin/task-counts', 'counts'],
+    ] as [$method, $path, $action]) {
+        $router->add($method, $path, static function (Request $request, array $parameters) use ($taskFactory, $action): JsonResponse {
+            if ($taskFactory === null) {
+                throw new LogicException('Task dependencies were not configured.');
+            }
+            return $taskFactory()->$action($request, $parameters);
         });
     }
 };

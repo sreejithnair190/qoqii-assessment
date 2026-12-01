@@ -58,8 +58,8 @@ The React frontend is not implemented yet.
 
 | Task | Status |
 | --- | --- |
-| 1. Full-stack task CRUD | Not implemented |
-| 2. Authentication and authorization | Backend implemented: registration, login, logout, session expiry, CSRF protection and permission helpers. React protected routes and integration with task endpoints remain. |
+| 1. Full-stack task CRUD | Backend implemented with validation, status filtering, pagination and admin owner/count views. React UI remains. |
+| 2. Authentication and authorization | Backend implemented with registration, login, logout, session expiry, CSRF protection and permissions enforced on task/admin endpoints. React protected routes remain. |
 | 3. Database design and optimization | Schema, relationships and indexes implemented. Application query examples and EXPLAIN evidence remain. |
 
 ## Optional tasks

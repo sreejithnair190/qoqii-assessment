@@ -15,7 +15,26 @@ final class Router
 
     public function dispatch(Request $request): JsonResponse
     {
-        $methods = $this->routes[$request->path] ?? null;
+        $methods = str_contains($request->path, '{') ? null : ($this->routes[$request->path] ?? null);
+        $parameters = [];
+        if ($methods === null) {
+            foreach ($this->routes as $path => $handlers) {
+                if (!str_contains($path, '{')) {
+                    continue;
+                }
+                $segments = array_map(static function (string $segment): string {
+                    if (preg_match('/\A\{([a-z_]+)\}\z/', $segment, $match)) {
+                        return '(?P<' . $match[1] . '>[^/]+)';
+                    }
+                    return preg_quote($segment, '~');
+                }, explode('/', $path));
+                if (preg_match('~\A' . implode('/', $segments) . '\z~', $request->path, $matches)) {
+                    $methods = $handlers;
+                    $parameters = array_filter($matches, 'is_string', ARRAY_FILTER_USE_KEY);
+                    break;
+                }
+            }
+        }
         if ($methods === null) {
             throw new HttpException(404, 'NOT_FOUND', 'Resource not found.');
         }
@@ -25,6 +44,6 @@ final class Router
                 'Allow' => implode(', ', array_keys($methods)),
             ]);
         }
-        return $handler($request);
+        return $handler($request, $parameters);
     }
 }

@@ -27,4 +27,11 @@ final class UserRepository
         $query->execute([$name, $email, $hash]);
         return ['id' => (int) $this->pdo->lastInsertId(), 'name' => $name, 'email' => $email, 'role' => 'user'];
     }
+
+    public function exists(int $id): bool
+    {
+        $query = $this->pdo->prepare('SELECT 1 FROM users WHERE id = ?');
+        $query->execute([$id]);
+        return $query->fetchColumn() !== false;
+    }
 }
