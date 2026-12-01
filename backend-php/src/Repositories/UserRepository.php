@@ -34,4 +34,10 @@ final class UserRepository
         $query->execute([$id]);
         return $query->fetchColumn() !== false;
     }
+
+    public function upgradePasswordHash(int $id, string $previousHash, string $newHash): void
+    {
+        $query = $this->pdo->prepare('UPDATE users SET password_hash = ? WHERE id = ? AND BINARY password_hash = ?');
+        $query->execute([$newHash, $id, $previousHash]);
+    }
 }

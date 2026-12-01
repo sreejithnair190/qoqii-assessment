@@ -18,7 +18,7 @@ final class Console
         return rtrim($line, "\r\n");
     }
 
-    public static function password(string $label = 'Password (12-72 bytes, hidden)'): string
+    public static function password(string $label = 'Password (at least 12 characters, hidden)'): string
     {
         if (!stream_isatty(STDIN)) {
             throw new RuntimeException('Use an interactive terminal or provide ADMIN_PASSWORD.');

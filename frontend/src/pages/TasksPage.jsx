@@ -108,8 +108,8 @@ export default function TasksPage() {
           </h1>
           <p className="muted">
             {admin
-              ? "Keep an eye on the work moving across your team."
-              : "A clear view of what’s next. Let’s make some progress."}
+              ? "View and manage tasks for all users."
+              : "View and manage your tasks."}
           </p>
         </div>
         <button
@@ -170,13 +170,11 @@ export default function TasksPage() {
             <span className="empty-icon">
               <Icon name="tasks" size={30} />
             </span>
-            <h2>
-              {status ? "Nothing here just yet" : "A fresh page for your plans"}
-            </h2>
+            <h2>No tasks found</h2>
             <p>
               {status
-                ? "No tasks match this status. Try another filter or add a task."
-                : "Add your first task and give your next step a place to live."}
+                ? "No tasks match this status. Try another filter."
+                : "Create a task to get started."}
             </p>
             <button
               className="button secondary"

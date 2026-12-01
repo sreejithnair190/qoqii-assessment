@@ -20,7 +20,7 @@ final class AuthFactory
         if ($config['environment'] === 'production' && !$config['cookie_secure']) {
             throw new \RuntimeException('Production authentication requires secure cookies and HTTPS.');
         }
-        $csrf = new CsrfService($config['key'], $config['origin']);
+        $csrf = new CsrfService($config['key'], $config['origin'], $config['environment'] === 'local');
         $pdo = Connection::create($config['database']);
         $auth = new AuthService(new UserRepository($pdo), new SessionRepository($pdo), $config['session_lifetime']);
         return new AuthController(

@@ -19,7 +19,7 @@ final class TaskPolicy
     {
         if ($user['role'] !== 'admin') {
             if (array_key_exists('user_id', $input)) {
-                throw new HttpException(403, 'FORBIDDEN', 'Only admins may assign task owners.');
+                throw new HttpException(403, 'FORBIDDEN', 'Only an administrator can change the task owner.');
             }
             return (int) $user['id'];
         }
@@ -27,8 +27,8 @@ final class TaskPolicy
             return $currentOwner ?? (int) $user['id'];
         }
         if (!is_int($input['user_id']) || $input['user_id'] < 1) {
-            throw new HttpException(422, 'VALIDATION_ERROR', 'Invalid task owner.',
-                fields: ['user_id' => 'Owner must be a positive integer.']);
+            throw new HttpException(422, 'VALIDATION_ERROR', 'Please choose a task owner from the list.',
+                fields: ['user_id' => 'Choose a task owner from the list.']);
         }
         // TaskService verifies that the chosen user exists.
         return $input['user_id'];

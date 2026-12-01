@@ -179,6 +179,53 @@ try {
     ensure(request($invalidCookie, 'GET', '/api/auth/me')['status'] === 401, 'Malformed token denied');
     request($b, 'GET', '/api/auth/csrf');
     ensure(request($b, 'POST', '/api/auth/login', ['email' => $other['email'], 'password' => $other['password']])['status'] === 200, 'Expired browser can bootstrap and log in again');
+
+    $passwordBrowser = [];
+    request($passwordBrowser, 'GET', '/api/auth/csrf');
+    foreach (['short', str_repeat('a', 11), str_repeat('🙂', 3)] as $shortPassword) {
+        $invalidPassword = $payload;
+        $invalidPassword['email'] = 'short@example.test';
+        $invalidPassword['password'] = $invalidPassword['password_confirmation'] = $shortPassword;
+        $result = request($passwordBrowser, 'POST', '/api/auth/register', $invalidPassword);
+        ensure($result['status'] === 422 && $result['body']['error']['fields']['password'] === 'Use at least 12 characters.',
+            'Registration counts characters and explains its minimum');
+    }
+    foreach (['exact' => str_repeat('x', 12), 'unicode' => str_repeat('🙂', 12),
+        'long' => str_repeat('prefix', 12) . str_repeat('long-password-', 40)] as $label => $testPassword) {
+        $registration = $payload;
+        $registration['email'] = $label . '@example.test';
+        $registration['password'] = $registration['password_confirmation'] = $testPassword;
+        $result = request($passwordBrowser, 'POST', '/api/auth/register', $registration);
+        ensure($result['status'] === 201, 'Register ' . $label . ' password without maximum restriction');
+        $query = $pdo->prepare('SELECT password_hash FROM users WHERE email = ?');
+        $query->execute([$registration['email']]);
+        $testHash = $query->fetchColumn();
+        ensure(password_get_info($testHash)['algoName'] === 'argon2id' && password_verify($testPassword, $testHash),
+            'Store full ' . $label . ' password using Argon2id');
+        $credentials = ['email' => $registration['email'], 'password' => $testPassword];
+        ensure(request($passwordBrowser, 'POST', '/api/auth/login', $credentials)['status'] === 200,
+            'Login with full ' . $label . ' password');
+        $credentials['password'] .= 'different-suffix';
+        ensure(request($passwordBrowser, 'POST', '/api/auth/login', $credentials)['status'] === 401,
+            'Verify entire password, including characters after the old maximum');
+    }
+    // Existing short bcrypt passwords remain usable; registration policy must
+    // not lock out earlier accounts. Successful login upgrades their hashes.
+    $legacyHash = password_hash('a', PASSWORD_BCRYPT);
+    $pdo->prepare('INSERT INTO users (role_id, name, email, password_hash) VALUES (?, ?, ?, ?)')
+        ->execute([$regularRole, 'Legacy user', 'legacy@example.test', $legacyHash]);
+    $legacyBrowser = [];
+    request($legacyBrowser, 'GET', '/api/auth/csrf');
+    ensure(request($legacyBrowser, 'POST', '/api/auth/login', ['email' => 'legacy@example.test', 'password' => 'a'])['status'] === 200,
+        'Existing short bcrypt passwords still log in');
+    $upgraded = $pdo->query("SELECT password_hash FROM users WHERE email = 'legacy@example.test'")->fetchColumn();
+    ensure(password_get_info($upgraded)['algoName'] === 'argon2id' && password_verify('a', $upgraded),
+        'Legacy hashes upgrade without changing the password');
+    $legacyPrefix = str_repeat('b', 72);
+    $pdo->prepare('INSERT INTO users (role_id, name, email, password_hash) VALUES (?, ?, ?, ?)')
+        ->execute([$regularRole, 'Legacy boundary', 'legacy-boundary@example.test', password_hash($legacyPrefix, PASSWORD_BCRYPT)]);
+    ensure(request($legacyBrowser, 'POST', '/api/auth/login', ['email' => 'legacy-boundary@example.test', 'password' => $legacyPrefix . 'wrong'])['status'] === 401,
+        'Legacy bcrypt cannot authenticate a different password with the same prefix');
     echo "Authentication HTTP and MySQL checks passed ({$checks} assertions).\n";
 } finally {
     if (is_resource($process)) {

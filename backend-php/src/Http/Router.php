@@ -36,11 +36,11 @@ final class Router
             }
         }
         if ($methods === null) {
-            throw new HttpException(404, 'NOT_FOUND', 'Resource not found.');
+            throw new HttpException(404, 'NOT_FOUND', 'This page or item could not be found.');
         }
         $handler = $methods[$request->method] ?? null;
         if ($handler === null) {
-            throw new HttpException(405, 'METHOD_NOT_ALLOWED', 'Method not allowed.', [
+            throw new HttpException(405, 'METHOD_NOT_ALLOWED', 'This action is not available. Please refresh the page and try again.', [
                 'Allow' => implode(', ', array_keys($methods)),
             ]);
         }

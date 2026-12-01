@@ -83,20 +83,18 @@ function TaskForm({ task, onSave, onClose, setBusy }) {
   async function submit(event) {
     event.preventDefault();
     const validation = {};
-    if (
-      !values.title.trim() ||
-      [...values.title.trim()].length > 255 ||
-      values.title.includes("\0")
-    )
-      validation.title = "Enter a title of 1–255 characters.";
-    if (
-      [...values.description].length > 10000 ||
-      values.description.includes("\0")
-    )
+    if (!values.title.trim()) validation.title = "Enter a title for your task.";
+    else if ([...values.title.trim()].length > 255)
+      validation.title = "Keep the title within 255 characters.";
+    else if (values.title.includes("\0"))
+      validation.title = "Remove unsupported characters from the title.";
+    if ([...values.description].length > 10000)
+      validation.description = "Keep the description within 10,000 characters.";
+    else if (values.description.includes("\0"))
       validation.description =
-        "Use at most 10,000 characters without null characters.";
+        "Remove unsupported characters from the description.";
     if (values.due_date && !/^[1-9]\d{3}-\d{2}-\d{2}$/.test(values.due_date))
-      validation.due_date = "Enter a valid date.";
+      validation.due_date = "Choose a valid due date, or leave it empty.";
     setErrors(validation);
     setError("");
     if (Object.keys(validation).length) return;
@@ -228,11 +226,6 @@ export default function TaskDialog({ taskId, onSave, onClose }) {
   return (
     <Modal
       title={taskId ? "Edit task" : "New task"}
-      subtitle={
-        taskId
-          ? "Make a little room for progress."
-          : "Turn your next step into a plan."
-      }
       onClose={onClose}
       busy={busy}
     >

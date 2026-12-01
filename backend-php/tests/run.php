@@ -6,6 +6,8 @@ use App\Http\HttpException;
 use App\Http\JsonResponse;
 use App\Http\Request;
 use App\Http\Router;
+use App\Services\CsrfService;
+use App\Http\AuthCookies;
 
 require dirname(__DIR__) . '/bootstrap.php';
 
@@ -26,6 +28,21 @@ function expectHttp(callable $action, int $status): void
     }
     throw new RuntimeException('Expected HTTP error ' . $status);
 }
+
+$key = str_repeat('a', 64);
+$localCsrf = new CsrfService($key, 'http://localhost:8080', true);
+$strictCsrf = new CsrfService($key, 'http://localhost:8080');
+$csrfToken = $localCsrf->issue('')['token'];
+$csrfRequest = static fn (string $origin): Request => new Request('POST', '/api/auth/register',
+    '{}', 'application/json', [], ['origin' => $origin, 'x-csrf-token' => $csrfToken],
+    [AuthCookies::CSRF => $csrfToken]);
+$localCsrf->verify($csrfRequest('http://localhost:8080'));
+$localCsrf->verify($csrfRequest('http://127.0.0.1:8080'));
+foreach (['http://127.0.0.1:8081', 'https://127.0.0.1:8080', 'http://attacker.test:8080',
+    'http://localhost.attacker.test:8080', 'http://localhost:8080/path'] as $origin) {
+    expectHttp(fn () => $localCsrf->verify($csrfRequest($origin)), 403);
+}
+expectHttp(fn () => $strictCsrf->verify($csrfRequest('http://127.0.0.1:8080')), 403);
 
 $router = new Router();
 $register = require dirname(__DIR__) . '/routes/api.php';

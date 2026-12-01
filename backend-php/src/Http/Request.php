@@ -24,7 +24,7 @@ final class Request
         $stream = fopen('php://input', 'rb');
         $body = $stream === false ? '' : stream_get_contents($stream, 1048577);
         if (strlen($body ?: '') > 1048576) {
-            throw new HttpException(413, 'PAYLOAD_TOO_LARGE', 'Request body exceeds 1 MiB.');
+            throw new HttpException(413, 'PAYLOAD_TOO_LARGE', 'There is too much text to save. Please shorten it and try again.');
         }
         return new self(
             $_SERVER['REQUEST_METHOD'] ?? 'GET',
@@ -51,15 +51,15 @@ final class Request
     public function json(): array
     {
         if (strtolower(trim(explode(';', $this->contentType)[0])) !== 'application/json') {
-            throw new HttpException(415, 'UNSUPPORTED_MEDIA_TYPE', 'Use application/json.');
+            throw new HttpException(415, 'UNSUPPORTED_MEDIA_TYPE', 'Your changes could not be sent. Please refresh the page and try again.');
         }
         try {
             $decoded = json_decode($this->body, false, 64, JSON_THROW_ON_ERROR);
         } catch (JsonException) {
-            throw new HttpException(400, 'INVALID_JSON', 'Request body must contain valid JSON.');
+            throw new HttpException(400, 'INVALID_JSON', 'Your changes could not be read. Please refresh the page and try again.');
         }
         if (!$decoded instanceof \stdClass) {
-            throw new HttpException(400, 'INVALID_JSON', 'Request body must be a JSON object.');
+            throw new HttpException(400, 'INVALID_JSON', 'Your changes could not be read. Please refresh the page and try again.');
         }
         return get_object_vars($decoded);
     }

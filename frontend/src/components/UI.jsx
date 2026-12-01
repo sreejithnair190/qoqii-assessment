@@ -61,17 +61,7 @@ export function Icon({ name, size = 20 }) {
 }
 
 export function Brand() {
-  return (
-    <span className="brand">
-      <span className="brand-mark">
-        <Icon name="check" size={25} />
-      </span>
-      <span>
-        Task Manager
-        <span className="brand-caption">A little more organized.</span>
-      </span>
-    </span>
-  );
+  return <span className="brand">Task Manager</span>;
 }
 
 export function Notice({ children, retry, kind = "error" }) {

@@ -117,6 +117,12 @@ try {
         ensure($result['status'] === 422 && isset($result['body']['error']['fields']), 'Invalid task body returns field errors');
     }
     ensure(request($a, 'POST', '/api/tasks', '{')['status'] === 400, 'Malformed task JSON');
+    ensure(request($a, 'POST', '/api/tasks', ['title' => 'Task', 'status' => 'invalid'])['body']['error']['fields']['status']
+        === 'Choose To do, In progress, or Done.', 'Status validation uses visible option labels');
+    ensure(request($a, 'POST', '/api/tasks', ['title' => 'Task', 'due_date' => '2026-02-30'])['body']['error']['fields']['due_date']
+        === 'Choose a valid due date, or leave it empty.', 'Date validation avoids technical formats and null wording');
+    ensure(!str_contains(request($a, 'POST', '/api/tasks', '{')['body']['error']['message'], 'JSON'),
+        'Malformed requests return a plain-language recovery message');
     ensure(request($a, 'POST', '/api/tasks', '[]')['status'] === 400, 'Array body rejected');
     foreach ([$users['a']['id'], $users['b']['id']] as $owner) {
         ensure(request($a, 'POST', '/api/tasks', ['title' => 'Owner injection', 'user_id' => $owner])['status'] === 403, 'Regular user cannot submit owner on create');

@@ -78,7 +78,7 @@ try {
     // Exercise the real admin CLI without putting the password in command arguments.
     $environment = getenv();
     $environment['DB_DATABASE'] = $testName;
-    $environment['ADMIN_PASSWORD'] = bin2hex(random_bytes(16));
+    $environment['ADMIN_PASSWORD'] = bin2hex(random_bytes(128));
     $process = proc_open(
         [PHP_BINARY, dirname(__DIR__) . '/bin/create-admin.php', 'admin@example.test', 'Test Admin'],
         [1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
@@ -94,6 +94,7 @@ try {
     verify(proc_close($process) === 0 && trim($output) === 'Admin created.' && $errors === '', 'Admin CLI must succeed');
     $admin = $pdo->query("SELECT u.password_hash, r.name FROM users u JOIN roles r ON r.id = u.role_id WHERE u.email = 'admin@example.test'")->fetch();
     verify($admin['name'] === 'admin' && password_verify($environment['ADMIN_PASSWORD'], $admin['password_hash']), 'Admin role and hashed password');
+    verify(password_get_info($admin['password_hash'])['algoName'] === 'argon2id', 'Admin CLI supports long passwords without truncation');
     unset($environment['ADMIN_PASSWORD']);
     echo "Fresh migrations, repeatability, constraints, defaults, cascades and admin CLI checks passed.\n";
 } finally {

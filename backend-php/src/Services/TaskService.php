@@ -77,7 +77,7 @@ final class TaskService
             if ($this->tasks->exists($id)) {
                 throw new HttpException(403, 'FORBIDDEN', 'You cannot manage another user\'s task.');
             }
-            throw new HttpException(404, 'NOT_FOUND', 'Task not found.');
+            throw new HttpException(404, 'NOT_FOUND', 'This task could not be found. It may have been deleted.');
         }
         TaskPolicy::manage($user, $task);
         return $task;
@@ -86,8 +86,8 @@ final class TaskService
     private function validateOwner(int $owner): void
     {
         if (!$this->users->exists($owner)) {
-            throw new HttpException(422, 'VALIDATION_ERROR', 'Invalid task owner.',
-                fields: ['user_id' => 'Choose an existing user.']);
+            throw new HttpException(422, 'VALIDATION_ERROR', 'Please choose a task owner from the list.',
+                fields: ['user_id' => 'This owner is no longer available. Choose another person.']);
         }
     }
 
@@ -106,8 +106,8 @@ final class TaskService
         } catch (Throwable $error) {
             $this->pdo->rollBack();
             if ($error instanceof PDOException && ($error->errorInfo[1] ?? null) === 1452) {
-                throw new HttpException(422, 'VALIDATION_ERROR', 'Invalid task owner.',
-                    fields: ['user_id' => 'Choose an existing user.']);
+                throw new HttpException(422, 'VALIDATION_ERROR', 'Please choose a task owner from the list.',
+                    fields: ['user_id' => 'This owner is no longer available. Choose another person.']);
             }
             throw $error;
         }

@@ -23,7 +23,7 @@ final class TaskFactory
         if ($config['environment'] === 'production' && !$config['cookie_secure']) {
             throw new RuntimeException('Production authentication requires secure cookies and HTTPS.');
         }
-        $csrf = new CsrfService($config['key'], $config['origin']);
+        $csrf = new CsrfService($config['key'], $config['origin'], $config['environment'] === 'local');
         $pdo = Connection::create($config['database']);
         $users = new UserRepository($pdo);
         $authentication = new RequireAuthentication(new AuthService($users, new SessionRepository($pdo), $config['session_lifetime']));

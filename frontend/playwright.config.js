@@ -33,7 +33,7 @@ export default defineConfig({
       },
     },
     {
-      command: "npm run dev -- --port 5174",
+      command: "npm run dev -- --port 5174 --bypass-lock",
       url: "http://localhost:5174",
       reuseExistingServer: false,
       env: { API_PROXY_TARGET: "http://127.0.0.1:8001" },

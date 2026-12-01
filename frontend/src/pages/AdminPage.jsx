@@ -15,9 +15,7 @@ export default function AdminPage() {
           <h1>
             Team overview<span className="heading-dot">.</span>
           </h1>
-          <p className="muted">
-            See what’s in motion, and what’s already done.
-          </p>
+          <p className="muted">Task counts for each user.</p>
         </div>
         <button
           className="button secondary"

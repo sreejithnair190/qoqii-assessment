@@ -68,15 +68,24 @@ export async function api(
       clearCsrf();
       window.dispatchEvent(new Event("auth:expired"));
     }
+    const fallback =
+      response.status >= 500
+        ? "We could not complete your request. Please try again."
+        : "Something went wrong. Please try again.";
     throw new ApiError(
-      payload?.error?.message || "Something went wrong. Please try again.",
+      response.status >= 500 ? fallback : payload?.error?.message || fallback,
       response.status,
       payload?.error?.code,
-      payload?.error?.fields,
+      response.status >= 500 ? {} : payload?.error?.fields,
     );
   }
-  if (response.status !== 204 && !payload)
-    throw new ApiError("The server returned an invalid response.");
+  if (
+    response.status !== 204 &&
+    (!payload || typeof payload !== "object" || !Object.hasOwn(payload, "data"))
+  )
+    throw new ApiError(
+      "We could not load this page. Please refresh it and try again.",
+    );
   if (payload?.data?.csrf_token) csrfToken = payload.data.csrf_token;
   return payload;
 }

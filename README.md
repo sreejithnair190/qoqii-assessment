@@ -4,7 +4,7 @@ A task manager built with core PHP, MySQL and React.
 
 ## Requirements
 
-- PHP 8.3+ (8.x) with PDO, pdo_mysql and mbstring
+- PHP 8.3+ (8.x) with PDO, pdo_mysql, mbstring and Argon2id password hashing support
 - Composer 2.x
 - MySQL 8.0+
 - Node.js 22.12+ and npm

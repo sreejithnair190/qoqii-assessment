@@ -37,12 +37,6 @@ export default function Layout() {
           )}
         </nav>
         <div className="sidebar-bottom">
-          <div className="workspace-note">
-            <Icon name="check" />
-            <p>
-              One task at a time.<span>Progress starts here.</span>
-            </p>
-          </div>
           <div className="profile">
             <span className="avatar">
               {user.name.trim().slice(0, 1).toUpperCase()}
@@ -86,9 +80,6 @@ export default function Layout() {
           {error && <Notice>{error}</Notice>}
           <Outlet />
         </main>
-        <footer className="workspace-footer">
-          A little progress, every day.
-        </footer>
       </div>
     </div>
   );

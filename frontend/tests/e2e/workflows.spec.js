@@ -47,7 +47,7 @@ test("registers, creates, edits, updates status and deletes a task", async ({
   await page.getByLabel("Email address").fill("taylor@example.test");
   await page.getByLabel("Password", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
-  await expect(page.getByText("A fresh page for your plans")).toBeVisible();
+  await expect(page.getByText("No tasks found")).toBeVisible();
   await expect(page.getByRole("link", { name: "Team overview" })).toHaveCount(
     0,
   );
@@ -57,9 +57,7 @@ test("registers, creates, edits, updates status and deletes a task", async ({
   await dialog
     .getByRole("button", { name: "Create task", exact: true })
     .click();
-  await expect(
-    dialog.getByText("Enter a title of 1–255 characters."),
-  ).toBeVisible();
+  await expect(dialog.getByText("Enter a title for your task.")).toBeVisible();
   await dialog
     .getByLabel("Title", { exact: true })
     .fill("Prepare project walkthrough");
@@ -106,7 +104,7 @@ test("registers, creates, edits, updates status and deletes a task", async ({
     page.getByRole("status").filter({ hasText: "Status updated." }),
   ).toBeVisible();
   await page.getByRole("button", { name: "To do", exact: true }).click();
-  await expect(page.getByText("Nothing here just yet")).toBeVisible();
+  await expect(page.getByText("No tasks found")).toBeVisible();
   await page.getByRole("button", { name: "Done", exact: true }).click();
   await expect(
     page.getByRole("button", {
@@ -139,11 +137,43 @@ test("registers, creates, edits, updates status and deletes a task", async ({
   await expect(
     page.getByRole("status").filter({ hasText: "Task deleted." }),
   ).toBeVisible();
-  await expect(page.getByText("Nothing here just yet")).toBeVisible();
+  await expect(page.getByText("No tasks found")).toBeVisible();
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page).toHaveURL(/\/login/);
   await page.goto("/tasks");
   await expect(page).toHaveURL(/\/login/);
+});
+
+test("requires 12 characters and accepts long passwords", async ({ page }) => {
+  await page.goto("/register");
+  await page.getByLabel("Full name").fill("Long Password User");
+  await page.getByLabel("Email address").fill("long-password@example.test");
+  await page.getByLabel("Password", { exact: true }).fill("short-pass");
+  await page.getByLabel("Confirm password").fill("short-pass");
+  await page
+    .getByRole("button", { name: "Create account", exact: true })
+    .click();
+  await expect(page.locator("#password-error")).toHaveText(
+    "Use at least 12 characters.",
+  );
+  const longPassword = "a".repeat(72) + "💜".repeat(60) + "-end";
+  await page.getByLabel("Password", { exact: true }).fill(longPassword);
+  await page.getByLabel("Confirm password").fill(longPassword);
+  await page
+    .getByRole("button", { name: "Create account", exact: true })
+    .click();
+  await expect(page.getByRole("status")).toContainText("Account created.");
+  await page.getByLabel("Email address").fill("long-password@example.test");
+  await page
+    .getByLabel("Password", { exact: true })
+    .fill(longPassword + "-wrong");
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await expect(page.getByRole("alert")).toHaveText(
+    "Invalid email or password.",
+  );
+  await page.getByLabel("Password", { exact: true }).fill(longPassword);
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "My tasks." })).toBeVisible();
 });
 
 test("paginates, restores sessions and protects admin routes", async ({
@@ -220,7 +250,7 @@ test("shows retry and permission errors, and handles session expiry", async ({
   );
   await page.reload();
   await expect(page.getByRole("alert")).toContainText(
-    "Please try loading tasks again.",
+    "We could not complete your request. Please try again.",
   );
   await page.unroute("**/api/tasks?**");
   await page.getByRole("button", { name: "Try again" }).click();

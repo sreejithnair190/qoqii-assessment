@@ -22,7 +22,7 @@ final class ErrorHandler
             }
             $body = [
                 'code' => $expected ? $error->errorCode : 'INTERNAL_ERROR',
-                'message' => $expected ? $error->getMessage() : 'An unexpected error occurred.',
+                'message' => $expected ? $error->getMessage() : 'We could not complete your request. Please try again.',
             ];
             if ($expected && $error->fields !== []) {
                 $body['fields'] = $error->fields;

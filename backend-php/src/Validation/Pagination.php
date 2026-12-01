@@ -13,7 +13,7 @@ final class Pagination
         $allowed = $allowStatus ? ['page', 'limit', 'status'] : ['page', 'limit'];
         $errors = [];
         foreach (array_diff(array_keys($query), $allowed) as $field) {
-            $errors[$field] = 'Unknown query parameter.';
+            $errors[$field] = 'This filter is not available. Please reset the filters and try again.';
         }
         $values = [];
         foreach (['page' => [1, 1000000], 'limit' => [20, 100]] as $field => [$default, $max]) {
@@ -21,17 +21,17 @@ final class Pagination
             $value = is_string($raw) && preg_match('/\A[1-9][0-9]*\z/', $raw)
                 ? filter_var($raw, FILTER_VALIDATE_INT) : false;
             if ($value === false || $value > $max) {
-                $errors[$field] = "Use an integer between 1 and {$max}.";
+                $errors[$field] = $field === 'page' ? 'Choose a page between 1 and 1,000,000.' : 'Show between 1 and 100 items per page.';
             } else {
                 $values[$field] = $value;
             }
         }
         $status = $query['status'] ?? null;
         if ($allowStatus && $status !== null && !in_array($status, TaskInput::STATUSES, true)) {
-            $errors['status'] = 'Use todo, in-progress or done.';
+            $errors['status'] = 'Choose To do, In progress, or Done.';
         }
         if ($errors !== []) {
-            throw new HttpException(422, 'VALIDATION_ERROR', 'Invalid list parameters.', fields: $errors);
+            throw new HttpException(422, 'VALIDATION_ERROR', 'Please reset the list filters and try again.', fields: $errors);
         }
         return $values + ['offset' => ($values['page'] - 1) * $values['limit'], 'status' => $status];
     }
