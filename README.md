@@ -1,6 +1,6 @@
 # Task Manager
 
-A task manager built with core PHP, MySQL and React. Development is in progress.
+A task manager built with core PHP, MySQL and React.
 
 ## Requirements
 
@@ -75,7 +75,7 @@ Run `npm run build` from `frontend` to generate the production files in `fronten
 | --- | --- |
 | 1. Full-stack task CRUD | Implemented in PHP and React with validation, status filtering, pagination, loading/error states and admin owner/count views. |
 | 2. Authentication and authorization | Implemented with registration, login, logout, session expiry, CSRF protection, protected React routes and user/admin permissions. |
-| 3. Database design and optimization | Schema, relationships and indexes implemented. Application query examples and EXPLAIN evidence remain. |
+| 3. Database design and optimization | Implemented. Schema DDL is in `backend-php/database/migrations/`; three application queries, measured EXPLAIN plans and indexing justification are in [docs/queries.md](docs/queries.md). |
 
 ## Optional tasks
 
@@ -83,4 +83,4 @@ Docker, Node.js/PostgreSQL, cloud deployment and the AI feature have not been at
 
 ## Time spent
 
-Not tracked.
+Estimated total: 12 hours, including implementation, testing and documentation. This is an estimate; time was not tracked.
